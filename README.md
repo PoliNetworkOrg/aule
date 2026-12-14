@@ -15,7 +15,7 @@ pnpm lint
 
 `pnpm preview` serves the production build. `pnpm lint:fix` applies Oxlint fixes and Oxfmt formatting; `pnpm format` only formats. Build includes TypeScript checking. There is no new test suite: upstream has no application tests to port.
 
-The frontend uses PoliAule's hosted API. The 3D campus map renders with MapLibre GL JS over OpenFreeMap's keyless vector tiles (no token or usage caps). OpenFreeMap tiles and classroom photos are the only third-party requests; fonts (DM Sans, HugeIcons) are self-hosted under `public/fonts`.
+The frontend currently uses PoliAule's hosted API; [docs/backend-migration.md](docs/backend-migration.md) explains how to deploy this repository's own backend and switch to it. The 3D campus map renders with MapLibre GL JS over OpenFreeMap's keyless vector tiles (no token or usage caps). OpenFreeMap tiles and classroom photos are the only third-party requests; fonts (DM Sans, HugeIcons) are self-hosted under `public/fonts`.
 
 ## Structure
 
@@ -30,6 +30,6 @@ The frontend uses PoliAule's hosted API. The 3D campus map renders with MapLibre
 
 Lint runs Oxlint's built-in rules, the vendored [anti-slop](https://github.com/dmmulroy/anti-slop) generic rules, and [@shadcn/lint](https://github.com/shadcn-ui/lint) class/color validation, followed by Oxfmt's formatting check. Both plugins are registered and enabled in the `lint` block of `vite.config.ts`; shadcn runs inside Oxlint, without ESLint or a separate CLI. The shadcn rules only accept classes Tailwind can generate from the theme. Tailwind Preflight is omitted; `src/styles.css` has its own small reset in the base layer.
 
-`workers/api/`, `workers/cron/`, `scripts/`, and the data-refresh GitHub workflows are retained. Workers remain independently deployed Cloudflare projects with their original dependencies and secrets; the frontend build does not deploy them. Their original API and architecture documentation is archived in `docs/upstream/` and describes the pre-migration frontend.
+`workers/api/`, `workers/cron/`, `scripts/`, and the data-refresh GitHub workflows are retained. Workers remain independently deployed Cloudflare projects with their original dependencies and secrets; the frontend build does not deploy them; see [docs/backend-migration.md](docs/backend-migration.md). Their original API and architecture documentation is archived in `docs/upstream/` and describes the pre-migration frontend.
 
 Original application copyright and MIT license are preserved in [docs/upstream/LICENSE](docs/upstream/LICENSE).

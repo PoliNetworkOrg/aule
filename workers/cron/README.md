@@ -7,10 +7,12 @@ API instead, which GitHub queues within seconds.
 
 ## Setup
 
+First deployment? Follow [docs/backend-migration.md](../../docs/backend-migration.md), which covers the whole backend in order.
+
 ```bash
 pnpm install --frozen-lockfile
 
-# Fine-grained PAT with "Actions: write" on SummaCristian/poliaule
+# Fine-grained PAT with "Actions: write" on PoliNetworkOrg/aule
 pnpm exec wrangler secret put GITHUB_TOKEN
 
 # Optional: enable the manual POST trigger (any random string). Without it,
