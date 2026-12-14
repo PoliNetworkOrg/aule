@@ -1,10 +1,10 @@
-import { getApiBase } from "../config.ts";
+import { API_BASE } from "../config.ts";
 
 // classroom id (number) → resolved URL string
 export const photoUrlCache = new Map<number, string>();
 
 export function photoUrl(classroomId: number) {
-  return `${getApiBase()}/v1/photos/${classroomId}`;
+  return `${API_BASE}/v1/photos/${classroomId}`;
 }
 
 export async function fetchPhotoUrl(classroomId: number) {
@@ -17,5 +17,5 @@ export async function fetchPhotoUrl(classroomId: number) {
 }
 
 export function thumbnailUrl(classroomId: number) {
-  return `${getApiBase()}/v1/photos/${classroomId}/thumb`;
+  return `${API_BASE}/v1/photos/${classroomId}/thumb`;
 }

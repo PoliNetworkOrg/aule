@@ -28,23 +28,12 @@ function shellStyles(): Plugin {
   };
 }
 
-function betaBackend(): Plugin {
-  return {
-    name: "poliaule-beta-backend",
-    apply: "build",
-    transformIndexHtml(html) {
-      return html.replaceAll("https://api.poliaule.com", "https://api-beta.poliaule.com");
-    },
-  };
-}
-
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     react(),
     tailwindcss(),
     shellStyles(),
-    ...(mode === "beta" ? [betaBackend()] : []),
   ],
   build: {
     sourcemap: !process.env.CF_PAGES_BRANCH || process.env.CF_PAGES_BRANCH === "dev",
@@ -109,4 +98,4 @@ export default defineConfig(({ mode }) => ({
       "shadcn/no-raw-colors": "error",
     },
   },
-}));
+});

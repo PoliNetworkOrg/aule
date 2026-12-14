@@ -1,6 +1,6 @@
 import type { Building, HolidayPeriod, OccupancyDay, OpeningHours } from "./types";
 import { fetchJson } from "../lib/query";
-import { getApiBase } from "./config.ts";
+import { API_BASE } from "./config.ts";
 
 // Occupancy data (both the "HH:MM" slot boundaries and the YYYYMMDD day keys)
 // is expressed in Europe/Rome wall-clock time. Reading a Date's *local*
@@ -147,10 +147,8 @@ export function applyOpeningHours(days: OccupancyDay[], openingHours: OpeningHou
 // stores it in classroomsData.
 export async function fetchClassroomsData() {
   try {
-    const apiBase = getApiBase();
-
     const { dates, generated_at } = await fetchJson<{ dates: string[]; generated_at?: string }>(
-      `${apiBase}/v1/occupations`,
+      `${API_BASE}/v1/occupations`,
     );
 
     const [results, openingHours] = await Promise.all([
@@ -158,10 +156,10 @@ export async function fetchClassroomsData() {
         dates.map((date) => {
           const isoDate = `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`;
 
-          return fetchJson<OccupancyDay>(`${apiBase}/v1/occupations/${isoDate}`);
+          return fetchJson<OccupancyDay>(`${API_BASE}/v1/occupations/${isoDate}`);
         }),
       ).then((settled) => settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []))),
-      fetchJson<OpeningHours>(`${apiBase}/v1/opening-hours`).catch((error) => {
+      fetchJson<OpeningHours>(`${API_BASE}/v1/opening-hours`).catch((error) => {
         // Non-fatal: fall through with openingHours = null so classroomsData
         // still loads (and gets used) even if opening hours can't be fetched.
         console.error("Error fetching opening hours data:", error);
