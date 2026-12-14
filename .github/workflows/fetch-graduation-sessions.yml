@@ -33,14 +33,15 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           mkdir -p data
-          if npx --yes wrangler@4 r2 object get "poliaule-data/graduation-sessions.json" \
-              --file data/graduation-sessions.json --remote 2>restore.err; then
+          # r2-get.sh exits 2 when the object doesn't exist. Any other failure stops
+          # the job: continuing would upload a file without the carried-over sessions.
+          status=0
+          bash "$GITHUB_WORKSPACE/scripts/r2-get.sh" "poliaule-data/graduation-sessions.json" --file data/graduation-sessions.json || status=$?
+          if [ "$status" -eq 0 ]; then
             echo "Restored $(jq '.sessions | length' data/graduation-sessions.json) sessions."
-          elif grep -qi "not found\|does not exist" restore.err; then
+          elif [ "$status" -eq 2 ]; then
             echo "No graduation-sessions.json in R2 yet (first run?)."
-            rm -f data/graduation-sessions.json
           else
-            cat restore.err >&2
             exit 1
           fi
 
