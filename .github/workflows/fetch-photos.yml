@@ -99,7 +99,6 @@ jobs:
         run: |
           for f in photos/*.jpg; do
             bash "$GITHUB_WORKSPACE/scripts/r2-put.sh" "poliaule-data/$f" --file "$f" --content-type image/jpeg
-            bash "$GITHUB_WORKSPACE/scripts/r2-put.sh" "poliaule-data-beta/$f" --file "$f" --content-type image/jpeg
           done
 
       - name: Purge API cache for changed photos
@@ -117,7 +116,6 @@ jobs:
               path="$id"
             fi
             echo "https://api.poliaule.com/v1/photos/${path}"
-            echo "https://api-beta.poliaule.com/v1/photos/${path}"
           done > /tmp/purge-urls.txt
 
           split -l 30 /tmp/purge-urls.txt /tmp/purge-batch-
@@ -140,6 +138,4 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          for bucket in poliaule-data poliaule-data-beta; do
-            bash "$GITHUB_WORKSPACE/scripts/r2-put.sh" "$bucket/photos/manifest.json" --file photos/manifest.json --content-type application/json
-          done
+          bash "$GITHUB_WORKSPACE/scripts/r2-put.sh" poliaule-data/photos/manifest.json --file photos/manifest.json --content-type application/json

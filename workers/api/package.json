@@ -4,7 +4,6 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "deploy:beta": "wrangler deploy --env beta",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

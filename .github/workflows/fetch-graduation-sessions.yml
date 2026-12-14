@@ -77,7 +77,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           bash "$GITHUB_WORKSPACE/scripts/r2-put.sh" poliaule-data/graduation-sessions.json --file data/graduation-sessions.json --content-type application/json
-          bash "$GITHUB_WORKSPACE/scripts/r2-put.sh" poliaule-data-beta/graduation-sessions.json --file data/graduation-sessions.json --content-type application/json
 
       - name: Purge API cache
         env:
@@ -86,4 +85,4 @@ jobs:
           curl -sS -X POST "https://api.cloudflare.com/client/v4/zones/7ba55951cabeecf5f38d0c35762ea451/purge_cache" \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             -H "Content-Type: application/json" \
-            --data '{"files":["https://api.poliaule.com/v1/graduation-sessions","https://api-beta.poliaule.com/v1/graduation-sessions"]}'
+            --data '{"files":["https://api.poliaule.com/v1/graduation-sessions"]}'
