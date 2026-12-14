@@ -1,5 +1,5 @@
 import { fetchJson } from "../../lib/query";
-import { getApiBase } from "../config.ts";
+import { API_BASE } from "../config.ts";
 import { readState, setState, useStore } from "./store";
 import { romeTodayIso } from "./time";
 
@@ -45,7 +45,7 @@ export async function loadGraduations() {
 
   try {
     const { sessions } = await fetchJson<{ sessions: GraduationSession[] }>(
-      `${getApiBase()}/v1/graduation-sessions`,
+      `${API_BASE}/v1/graduation-sessions`,
     );
 
     days = indexSessions(sessions, romeTodayIso());

@@ -5,6 +5,7 @@ import re
 import time
 import traceback
 import httpx
+from dataclasses import dataclass
 from datetime import date, timedelta, datetime, timezone
 from pathlib import Path
 from typing import cast
@@ -33,6 +34,15 @@ RETRY_DELAY = 2  # seconds between retries
 # Fetch settings
 NEXT_DAYS_WINDOW = 7  # Number of days to fetch starting from today
 DELAY_BETWEEN_CALLS = 0.5  # seconds to wait between API calls
+
+# The workflow stops the job after 15 minutes, and a stopped run uploads nothing.
+# So the run stops making requests on its own after RUN_BUDGET, and what it
+# couldn't fetch keeps the previous run's data. Days are fetched in order, so
+# today is the last to go without. Pages that hang could use up all of it, so
+# scraping also stops once its failed attempts add up to FAILED_SCRAPE_BUDGET,
+# which leaves the rest of the time to the REST fallback.
+RUN_BUDGET = 9 * 60  # seconds
+FAILED_SCRAPE_BUDGET = 4 * 60  # seconds
 
 # A classroom missing from its scraped page falls back to the REST API; more than
 # this many missing rows on a single page is reported as an anomaly, since it
@@ -72,6 +82,20 @@ FALLBACK_DEFAULT_HOURS = {"mon_fri": ["00:00", "23:59"], "sat": ["00:00", "23:59
 # ---------------------------------------------------------------------------
 
 
+@dataclass
+class TimeBudget:
+    """How much longer this run may keep making requests (see RUN_BUDGET)."""
+
+    deadline: float  # on time.monotonic()'s clock
+    failed_scraping: float = 0.0  # seconds spent on scrape attempts that failed
+
+    def expired(self) -> bool:
+        return time.monotonic() >= self.deadline
+
+    def scraping_over(self) -> bool:
+        return self.expired() or self.failed_scraping >= FAILED_SCRAPE_BUDGET
+
+
 _HTML_TAG_RE = re.compile(r'<[^>]*>')
 
 def strip_tags(value: object) -> object:
@@ -108,9 +132,14 @@ _BUILDING_ID_RE = re.compile(r"([a-z]*\d+[a-z]?)", re.IGNORECASE)
 def load_opening_hours() -> dict:
     """Load data/opening-hours.json, or an emergency fallback if it doesn't exist yet."""
     if OPENING_HOURS_FILE.exists():
-        with open(OPENING_HOURS_FILE, encoding="utf-8") as f:
-            return json.load(f)
-    print(f"  Warning: {OPENING_HOURS_FILE} not found, using hardcoded fallback hours.")
+        try:
+            with open(OPENING_HOURS_FILE, encoding="utf-8") as f:
+                return json.load(f)
+        except ValueError as e:
+            # e.g. an empty file left by a failed R2 download
+            print(f"  Warning: {OPENING_HOURS_FILE} is not valid JSON ({e}), using hardcoded fallback hours.")
+    else:
+        print(f"  Warning: {OPENING_HOURS_FILE} not found, using hardcoded fallback hours.")
     return {
         "holiday_periods": [
             {"start": start.isoformat(), "end": end.isoformat()}
@@ -241,7 +270,8 @@ def _resolved_csic(campus: dict) -> str | None:
 
 
 def scrape_day(
-    campuses: list[dict], client: httpx.Client, d: date, no_delay: bool
+    campuses: list[dict], client: httpx.Client, d: date, no_delay: bool,
+    dead_pages: dict[str, str], budget: TimeBudget,
 ) -> tuple[dict[str, dict[int, list[dict]]], dict[str, str]]:
     """Scrape onlineservices.polimi.it's per-day occupancy page once per Sede.
 
@@ -249,6 +279,12 @@ def scrape_day(
     A page that fails after MAX_RETRIES attempts (network error, HTTP error,
     unrecognized layout) is recorded in the second dict so the caller can fall
     back to the REST API for every classroom on that page.
+
+    `dead_pages` is shared by every day of the run: a page that exhausts its
+    attempts is added to it and not scraped again on the following days (each
+    attempt can take a minute), so an outage costs one page's attempts per run
+    instead of one per day. Its classrooms go straight to the REST API, and so
+    do those of every page left once `budget` has no time for scraping.
     """
     pages: dict[str, dict[int, list[dict]]] = {}
     errors: dict[str, str] = {}
@@ -261,8 +297,18 @@ def scrape_day(
         # secondary ones: residences, offices, ...).
         if not any(b["classrooms"] for b in campus["buildings"]):
             continue
+        if resolved in dead_pages:
+            print(f"    Page {resolved} on {d}: skipped, it already failed this run; "
+                  f"its classrooms will use the REST API.")
+            errors[resolved] = dead_pages[resolved]
+            continue
+        if budget.scraping_over():
+            print(f"    Page {resolved} on {d}: skipped, no time left for scraping.")
+            errors[resolved] = "not scraped, out of time"
+            continue
         last_error = "unknown error"
         for attempt in range(1, MAX_RETRIES + 1):
+            attempt_started = time.monotonic()
             try:
                 pages[resolved] = fetch_occupation_names(client, csic, d)
                 break
@@ -274,13 +320,17 @@ def scrape_day(
                 last_error = f"ScrapeError: {e}"
             except Exception as e:  # unversioned HTML: anything can go wrong while parsing
                 last_error = f"{type(e).__name__}: {e}"
+            budget.failed_scraping += time.monotonic() - attempt_started
             print(f"    Attempt {attempt}/{MAX_RETRIES} failed for page {resolved} on {d}: {last_error}")
+            if budget.scraping_over():
+                break
             if attempt < MAX_RETRIES:
                 time.sleep(RETRY_DELAY)
-        else:
-            print(f"    Page {resolved} on {d} failed after {MAX_RETRIES} attempts; "
+        if resolved not in pages:
+            print(f"    Page {resolved} on {d} failed after {attempt} attempt(s); "
                   f"its classrooms will use the REST API.")
             errors[resolved] = last_error
+            dead_pages[resolved] = last_error
         if not no_delay:
             time.sleep(DELAY_BETWEEN_CALLS)
     return pages, errors
@@ -299,10 +349,54 @@ def scraped_to_slots(occupations: list[dict]) -> list[dict]:
     return slots
 
 
+def load_cached_occupancy(path: Path) -> dict[int, list[dict] | None]:
+    """The occupancy per classroom id in the day file the previous run left at `path` (empty if none).
+
+    Read before the day is rebuilt and overwritten, so a REST fallback can be
+    checked against what a healthy scrape already labelled.
+    """
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return {
+            room["id"]: room.get("occupancy")
+            for campus in data["campuses"]
+            for building in campus["buildings"]
+            for room in building["classrooms"]
+        }
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def merge_rest(cached: list[dict] | None, rest: list[dict] | None) -> list[dict] | None:
+    """Combine a classroom's REST occupancy with what the previous run had for it.
+
+    The REST API only has the start and end of each slot, the scraped page also
+    names the course, so REST decides which slots exist now and the cache gives
+    back the names: a REST slot with the same (inizio, fine) as a cached one
+    keeps the cached slot, any other REST slot goes in bare, and a cached slot
+    REST no longer lists is dropped (cancelled or moved). If REST failed, the
+    cache is kept as it is rather than replaced by nothing.
+    """
+    if rest is None:
+        return cached
+    if not cached:
+        return rest
+    by_time: dict[tuple, list[dict]] = {}
+    for slot in cached:
+        by_time.setdefault((slot.get("inizio"), slot.get("fine")), []).append(slot)
+    merged = []
+    for slot in rest:
+        same = by_time.get((slot.get("inizio"), slot.get("fine")))
+        merged.append(same.pop(0) if same else slot)
+    return merged
+
+
 def build_output(
     campuses: list[dict], client: httpx.Client, d: date, no_delay: bool,
     pages: dict[str, dict[int, list[dict]]], page_errors: dict[str, str],
     failures: list[dict], missing_rows: list[dict],
+    cached: dict[int, list[dict] | None], budget: TimeBudget,
 ) -> tuple[dict, int]:
     """Build the output JSON file, mirroring the classrooms structure, plus occupancy in each classroom.
     Returns (output, number of REST API calls made).
@@ -310,8 +404,11 @@ def build_output(
     Occupancy comes from the scraped page for the classroom's Sede. The REST API
     is only called for classrooms whose page failed to scrape (see scrape_day)
     or that have no row on an otherwise healthy page, never for `noSchedule`
-    ones. Occupancy is None (null in the JSON) when no source had it: the
-    frontend shows that as unknown, not as free.
+    ones. REST is merged with `cached` (the previous run's occupancy per
+    classroom, see merge_rest) so it never erases labelled slots. Once `budget`
+    expires no more calls are made, and `cached` is used as it is. Occupancy is
+    None (null in the JSON) when no source had it: the frontend shows that as
+    unknown, not as free.
     """
     result = []
     rest_calls = 0
@@ -341,11 +438,19 @@ def build_output(
                         missing_rows.append({
                             "room": room_name, "id": room_id, "date": d.isoformat(), "page": resolved,
                         })
-                    print(f"  Fetching room {room_name} (id={room_id}) via REST API...")
-                    rest_calls += 1
-                    occupancy = fetch_occupancy(client, room_id, room_name, d, failures)
-                    if not no_delay:
-                        time.sleep(DELAY_BETWEEN_CALLS)
+                    if budget.expired():
+                        failures.append({
+                            "room": room_name, "id": room_id, "date": d.isoformat(),
+                            "error": "not fetched, out of time",
+                        })
+                        rest = None
+                    else:
+                        print(f"  Fetching room {room_name} (id={room_id}) via REST API...")
+                        rest_calls += 1
+                        rest = fetch_occupancy(client, room_id, room_name, d, failures)
+                        if not no_delay:
+                            time.sleep(DELAY_BETWEEN_CALLS)
+                    occupancy = merge_rest(cached.get(room_id), rest)
 
                 building_out["classrooms"].append(
                     {
@@ -469,7 +574,7 @@ def summarize(
         by_error: dict[str, list[dict]] = {}
         for f in failures:
             by_error.setdefault(f["error"], []).append(f)
-        lines.append(f"{len(failures)} REST fallback fetch(es) failed after {MAX_RETRIES} attempts:")
+        lines.append(f"{len(failures)} REST fallback fetch(es) failed:")
         for error, group in sorted(by_error.items(), key=lambda kv: -len(kv[1])):
             lines.append(f"- {error}: {len(group)} room(s)")
             for f in group[:10]:
@@ -582,6 +687,8 @@ def run(args, log: dict) -> None:
 
     failures: list[dict] = []
     page_errors: list[dict] = []
+    dead_pages: dict[str, str] = {}
+    budget = TimeBudget(deadline=time.monotonic() + RUN_BUDGET)
     missing_rows: list[dict] = []
     slot_drops: list[dict] = []
     with httpx.Client(headers=REQUEST_HEADERS) as client:
@@ -590,14 +697,16 @@ def run(args, log: dict) -> None:
 
             # Scrape the day's occupancy, one page per Sede (a few seconds in total)
             print("  Scraping occupancy pages...")
-            pages, errors = scrape_day(campuses, client, d, args.no_delay)
+            pages, errors = scrape_day(campuses, client, d, args.no_delay, dead_pages, budget)
             page_errors.extend({"page": p, "date": d.isoformat(), "error": e} for p, e in errors.items())
             stats = page_stats(pages, errors)
             slot_drops.extend(detect_slot_drops(d, stats, previous))
 
             # Build output for this day, falling back to the REST API where the scrape can't help
+            out_path = OUTPUT_DIR / f"occupation_{d.strftime('%Y%m%d')}.json"
             output, rest_calls = build_output(
-                campuses, client, d, args.no_delay, pages, errors, failures, missing_rows
+                campuses, client, d, args.no_delay, pages, errors, failures, missing_rows,
+                load_cached_occupancy(out_path), budget,
             )
             log["days"][d.isoformat()] = {
                 "pages": stats,
@@ -606,7 +715,6 @@ def run(args, log: dict) -> None:
             }
 
             # Create output file and write JSON
-            out_path = OUTPUT_DIR / f"occupation_{d.strftime('%Y%m%d')}.json"
             if keep_previous_timestamp(output, out_path):
                 print("  Unchanged since the previous run, keeping its generated_at.")
             with open(out_path, "w", encoding="utf-8") as f:

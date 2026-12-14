@@ -1,7 +1,5 @@
-import { useState } from "react";
 import { cn } from "../../lib/cn";
 import { reloadOccupancy } from "../boot";
-import { IS_STABLE_BUILD, USE_BETA_BACKEND_KEY } from "../config";
 import { t, useLocale } from "../i18n";
 import { leavePage } from "../state/navigation-context";
 import { useStore } from "../state/store";
@@ -48,35 +46,6 @@ function DataStatus() {
   );
 }
 
-function BetaBackendToggle() {
-  const [beta, setBeta] = useState(() => localStorage.getItem(USE_BETA_BACKEND_KEY) !== "false");
-
-  return (
-    <label className="flex items-center justify-between gap-3 rounded-md border border-dashed border-border-strong px-3.5 py-3">
-      <span>
-        <strong>{t("info.betaBackend")}</strong>
-        <span className="block text-13 text-muted">{t("info.betaBackendHint")}</span>
-      </span>
-      {/* A switch: the checkbox drawn as the track, its ::after as the knob. */}
-      <input
-        type="checkbox"
-        className={cn(
-          "relative m-0 h-[26px] w-11 flex-none cursor-pointer appearance-none rounded-full bg-border-strong",
-          "transition-[background-color] checked:bg-accent",
-          "after:absolute after:top-[3px] after:left-[3px] after:size-5 after:rounded-full after:bg-white after:shadow-sm after:content-['']",
-          "after:transition-[translate] checked:after:translate-x-[18px]",
-        )}
-        checked={beta}
-        onChange={(event) => {
-          setBeta(event.target.checked);
-          localStorage.setItem(USE_BETA_BACKEND_KEY, String(event.target.checked));
-          location.reload();
-        }}
-      />
-    </label>
-  );
-}
-
 export function InfoPage() {
   useLocale();
 
@@ -120,8 +89,6 @@ export function InfoPage() {
         <SectionTitle className="mt-2.5">{t("info.dataTitle")}</SectionTitle>
         <p>{t("info.dataText")}</p>
         <DataStatus />
-
-        {!IS_STABLE_BUILD && <BetaBackendToggle />}
 
         <SectionTitle className="mt-2.5">{t("info.creditsTitle")}</SectionTitle>
         <p>
