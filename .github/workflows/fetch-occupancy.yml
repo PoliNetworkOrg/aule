@@ -24,6 +24,8 @@ jobs:
     env:
       # Every download here is optional, so don't spend the job's time on retries.
       R2_GET_WAIT: 10
+      # Uploads get little time after a slow fetch, and the next run is an hour away.
+      R2_PUT_WAIT: 30
 
     steps:
       # ---- main ----
@@ -119,19 +121,6 @@ jobs:
             --data-urlencode chat_id="${TELEGRAM_CHAT_ID}" \
             --data-urlencode text="$TEXT"
 
-      # One structured summary per run, keyed by UTC hour (logs/occupancy/YYYY/MM/DD/HH.json),
-      # plus a fixed latest.json for the next run to compare against. Written even
-      # when the script crashed, so the failure is traceable afterwards.
-      - name: Upload run log to R2 (main)
-        if: always() && hashFiles('logs/run.json') != ''
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          KEY=$(jq -r .log_key logs/run.json)
-          bash "$GITHUB_WORKSPACE/scripts/r2-put.sh" "poliaule-data/$KEY" --file logs/run.json --content-type application/json
-          bash "$GITHUB_WORKSPACE/scripts/r2-put.sh" "poliaule-data/logs/occupancy/latest.json" --file logs/run.json --content-type application/json
-
       - name: Upload occupancy data to R2 (main)
         if: hashFiles('occupancy/*.json') != ''
         env:
@@ -160,6 +149,20 @@ jobs:
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             -H "Content-Type: application/json" \
             --data "$URLS"
+
+      # One structured summary per run, keyed by UTC hour (logs/occupancy/YYYY/MM/DD/HH.json),
+      # plus a fixed latest.json for the next run to compare against. Written even
+      # when the script crashed, so the failure is traceable afterwards. Uploaded
+      # last, so that it can neither delay nor block the data.
+      - name: Upload run log to R2 (main)
+        if: always() && hashFiles('logs/run.json') != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          KEY=$(jq -r .log_key logs/run.json)
+          bash "$GITHUB_WORKSPACE/scripts/r2-put.sh" "poliaule-data/$KEY" --file logs/run.json --content-type application/json
+          bash "$GITHUB_WORKSPACE/scripts/r2-put.sh" "poliaule-data/logs/occupancy/latest.json" --file logs/run.json --content-type application/json
 
       # ---- beta ----
 
