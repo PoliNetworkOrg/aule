@@ -18,8 +18,12 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     # A normal run takes about 3 minutes; this stops a stuck one from running
-    # into the next hourly trigger.
+    # into the next hourly trigger. fetch.py stops itself earlier (RUN_BUDGET),
+    # so that there's time left to upload what it has.
     timeout-minutes: 15
+    env:
+      # Every download here is optional, so don't spend the job's time on retries.
+      R2_GET_WAIT: 10
 
     steps:
       # ---- main ----
