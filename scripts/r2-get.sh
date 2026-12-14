@@ -30,7 +30,7 @@ for ((i = 1; i <= attempts; i++)); do
   status=$?
   if [ $status -eq 0 ]; then
     echo "$out"
-    mv "$tmp" "$dest"
+    mv "$tmp" "$dest" || exit 1
     exit 0
   fi
   echo "$out" >&2
