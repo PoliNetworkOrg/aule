@@ -39,7 +39,7 @@ interface OccupationRow extends OccupationSession {
 
 import { fetchJson } from "../lib/query";
 import { classroomsData as occupancyDays } from "./available-rooms-script.ts";
-import { getApiBase } from "./config.ts";
+import { API_BASE } from "./config.ts";
 
 // Static classroom directory (campus → buildings → classrooms) plus the text /
 // occupation search that runs against it. The search UI lives in
@@ -55,7 +55,7 @@ export const SEARCH_MAX_RESULTS = 40;
 
 async function loadData() {
   if (classroomsData) return;
-  setClassroomDirectory(await fetchJson<Campus[]>(`${getApiBase()}/v1/classrooms`, Infinity));
+  setClassroomDirectory(await fetchJson<Campus[]>(`${API_BASE}/v1/classrooms`, Infinity));
 }
 
 /** Replaces the directory and drops the search index built from the old one. Tests seed it here. */

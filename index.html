@@ -19,7 +19,7 @@
     -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://api.poliaule.com https://api-beta.poliaule.com; connect-src 'self' https://api.poliaule.com https://api-beta.poliaule.com https://tiles.openfreemap.org; worker-src 'self' blob:; base-uri 'self'; object-src 'none'"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://api.poliaule.com; connect-src 'self' https://api.poliaule.com https://tiles.openfreemap.org; worker-src 'self' blob:; base-uri 'self'; object-src 'none'"
     />
 
     <!-- Matches the header (--surface); kept in sync by the script below and theme.ts. -->
@@ -142,7 +142,6 @@
       };
     </script>
 
-    <!-- The beta build rewrites this to api-beta, matching its default backend. -->
     <link rel="preconnect" href="https://api.poliaule.com" crossorigin />
 
     <!-- DM Sans, the PoliNetwork web font, self-hosted; non-blocking, the fallback stack covers the gap. -->

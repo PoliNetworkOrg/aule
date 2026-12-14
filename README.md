@@ -13,9 +13,9 @@ pnpm build
 pnpm lint
 ```
 
-`pnpm preview` serves the production build. `pnpm build:beta` uses the beta API preconnect with the same branding as the production build. `pnpm lint:fix` applies Oxlint fixes and Oxfmt formatting; `pnpm format` only formats. Build includes TypeScript checking. There is no new test suite: upstream has no application tests to port.
+`pnpm preview` serves the production build. `pnpm lint:fix` applies Oxlint fixes and Oxfmt formatting; `pnpm format` only formats. Build includes TypeScript checking. There is no new test suite: upstream has no application tests to port.
 
-The frontend uses the existing hosted APIs. Production hosts use the stable backend; other hosts default to beta and expose a switch on the info page. The 3D campus map renders with MapLibre GL JS over OpenFreeMap's keyless vector tiles (no token or usage caps). OpenFreeMap tiles and classroom photos are the only third-party requests; fonts (DM Sans, HugeIcons) are self-hosted under `public/fonts`.
+The frontend uses PoliAule's hosted API. The 3D campus map renders with MapLibre GL JS over OpenFreeMap's keyless vector tiles (no token or usage caps). OpenFreeMap tiles and classroom photos are the only third-party requests; fonts (DM Sans, HugeIcons) are self-hosted under `public/fonts`.
 
 ## Structure
 
@@ -23,7 +23,7 @@ The frontend uses the existing hosted APIs. Production hosts use the stable back
 - `src/app/state/` — the home store (campus, day, time window, filters, query, view), time helpers (Europe/Rome, 07:15–20:15 grid), availability queries and navigation context.
 - `src/app/home/` — search bar and results, date strip, time range, filters, favourites, results list and the lazily loaded 3D campus map (MapLibre GL over OpenFreeMap).
 - `src/app/classroom/` — classroom page and its schedule (day tabs, day bar, agenda of busy/free intervals).
-- `src/app/info/` — about/data page; on non-production hosts it also exposes the beta-backend switch.
+- `src/app/info/` — about/data page.
 - `src/app/ui/` — shared UI primitives (buttons, chips, segmented controls, tags, cards, notices, popups…) as Tailwind `cva` variants.
 - `src/styles.css` holds the Tailwind v4 theme — design tokens (DM Sans, slate neutrals, PoliNetwork blue, light/dark colours, px type scale, radii, breakpoints) — and the base element styles. Components style themselves with utilities; combine classes with `cn()` from `src/lib/cn.ts`. No glass effects.
 - `src/app/available-rooms-script.ts` and `src/app/classroom-search-data.ts` fetch occupancy and the classroom directory and run the room/lesson search.
