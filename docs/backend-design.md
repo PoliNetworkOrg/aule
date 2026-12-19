@@ -92,19 +92,19 @@ graph LR
 
 ### 3.1 Stack
 
-| Concern | Choice | Notes |
-|---|---|---|
-| Language | TypeScript | Same as the frontend and most of the org |
-| Runtime | Node 24 | The repository already uses Node and pnpm. Bun, the backend's runtime, would also work; Node keeps one toolchain in this repository |
-| HTTP | Hono with `@hono/zod-openapi` | Same as the backend. Zod schemas validate input and produce the OpenAPI document; Scalar renders it at `/docs` |
-| Database | Postgres 17 with Drizzle ORM and drizzle-kit migrations | Same as the backend and Auth |
-| Schedules | `croner`, plus a Postgres advisory lock per job | Same as the backend |
-| HTML parsing | `node-html-parser` | Replaces BeautifulSoup. The backend uses it for PoliMi pages |
-| PDF parsing | `unpdf` (pdf.js) | Replaces pdfplumber. The riskiest part of the port ([§7.5](#75-graduation-sessions)) |
-| Images | `sharp` | Replaces Pillow. The backend uses it, and it ships ARM64 builds |
-| Login | `openid-client` | polinet.cc uses it with the same login server |
-| Logs | `pino`, JSON to stdout | |
-| Lint and tests | The repository's `vp` (Vite+) setup | |
+| Concern        | Choice                                                  | Notes                                                                                                                               |
+| -------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Language       | TypeScript                                              | Same as the frontend and most of the org                                                                                            |
+| Runtime        | Node 24                                                 | The repository already uses Node and pnpm. Bun, the backend's runtime, would also work; Node keeps one toolchain in this repository |
+| HTTP           | Hono with `@hono/zod-openapi`                           | Same as the backend. Zod schemas validate input and produce the OpenAPI document; Scalar renders it at `/docs`                      |
+| Database       | Postgres 17 with Drizzle ORM and drizzle-kit migrations | Same as the backend and Auth                                                                                                        |
+| Schedules      | `croner`, plus a Postgres advisory lock per job         | Same as the backend                                                                                                                 |
+| HTML parsing   | `node-html-parser`                                      | Replaces BeautifulSoup. The backend uses it for PoliMi pages                                                                        |
+| PDF parsing    | `unpdf` (pdf.js)                                        | Replaces pdfplumber. The riskiest part of the port ([§7.5](#75-graduation-sessions))                                                |
+| Images         | `sharp`                                                 | Replaces Pillow. The backend uses it, and it ships ARM64 builds                                                                     |
+| Login          | `openid-client`                                         | polinet.cc uses it with the same login server                                                                                       |
+| Logs           | `pino`, JSON to stdout                                  |                                                                                                                                     |
+| Lint and tests | The repository's `vp` (Vite+) setup                     |                                                                                                                                     |
 
 ### 3.2 Repository layout
 
@@ -153,41 +153,41 @@ Today this is `data/classrooms.json`, edited by hand. It's imported once, then e
 
 **`campuses`**
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | `text` PK | PoliMi code, e.g. `MIA01` |
-| `name`, `slug`, `city` | `text` | `slug` is unique; frontend URLs use it |
-| `group_name` | `text` null | `Città Studi`, `Bovisa`, … |
-| `lat`, `lng` | `double precision` | Map centre |
-| `zoom` | `real` null | |
-| `secondary` | `boolean` | Nothing to book here |
-| `page_code` | `text` | Code of PoliMi's occupancy page covering this campus (`MIA` for Leonardo and Colombo). Replaces `CSIC_OVERRIDES` |
-| `sort_order` | `int` | Directory order, which the frontend relies on |
+| Column                 | Type               | Notes                                                                                                            |
+| ---------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `id`                   | `text` PK          | PoliMi code, e.g. `MIA01`                                                                                        |
+| `name`, `slug`, `city` | `text`             | `slug` is unique; frontend URLs use it                                                                           |
+| `group_name`           | `text` null        | `Città Studi`, `Bovisa`, …                                                                                       |
+| `lat`, `lng`           | `double precision` | Map centre                                                                                                       |
+| `zoom`                 | `real` null        |                                                                                                                  |
+| `secondary`            | `boolean`          | Nothing to book here                                                                                             |
+| `page_code`            | `text`             | Code of PoliMi's occupancy page covering this campus (`MIA` for Leonardo and Colombo). Replaces `CSIC_OVERRIDES` |
+| `sort_order`           | `int`              | Directory order, which the frontend relies on                                                                    |
 
 **`buildings`**
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | `serial` PK | New. Today buildings have no id, and names repeat across campuses: Leonardo and Lecco both have an "8" |
-| `campus_id` | FK | |
-| `name`, `alt_name`, `address` | `text` | `unique (campus_id, name)` |
-| `lat`, `lng` | `double precision` | |
-| `polimi_id` | `text` null | Today's `idEdificio` |
-| `hours_key` | `text` null | The building's label on the opening-hours page (`"21"`, `"B12"`). Filled in when importing, and editable by hand |
-| `secondary` | `boolean` | |
-| `sort_order` | `int` | |
+| Column                        | Type               | Notes                                                                                                            |
+| ----------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `id`                          | `serial` PK        | New. Today buildings have no id, and names repeat across campuses: Leonardo and Lecco both have an "8"           |
+| `campus_id`                   | FK                 |                                                                                                                  |
+| `name`, `alt_name`, `address` | `text`             | `unique (campus_id, name)`                                                                                       |
+| `lat`, `lng`                  | `double precision` |                                                                                                                  |
+| `polimi_id`                   | `text` null        | Today's `idEdificio`                                                                                             |
+| `hours_key`                   | `text` null        | The building's label on the opening-hours page (`"21"`, `"B12"`). Filled in when importing, and editable by hand |
+| `secondary`                   | `boolean`          |                                                                                                                  |
+| `sort_order`                  | `int`              |                                                                                                                  |
 
 **`rooms`**
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | `int` PK | PoliMi's `idaula`, the same id as today, so photos, favourites and links keep working |
-| `building_id` | FK | |
-| `name` | `text` | |
-| `floor`, `seats`, `accessible_seats`, `workstations` | `int` null | |
-| `polimi_photo_id` | `bigint` null | Today's `idfoto` |
-| `events_only`, `no_schedule` | `boolean` | |
-| `hidden` | `boolean` | New. An admin can remove a room from every public answer without deleting it |
+| Column                                               | Type          | Notes                                                                                 |
+| ---------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------- |
+| `id`                                                 | `int` PK      | PoliMi's `idaula`, the same id as today, so photos, favourites and links keep working |
+| `building_id`                                        | FK            |                                                                                       |
+| `name`                                               | `text`        |                                                                                       |
+| `floor`, `seats`, `accessible_seats`, `workstations` | `int` null    |                                                                                       |
+| `polimi_photo_id`                                    | `bigint` null | Today's `idfoto`                                                                      |
+| `events_only`, `no_schedule`                         | `boolean`     |                                                                                       |
+| `hidden`                                             | `boolean`     | New. An admin can remove a room from every public answer without deleting it          |
 
 **Features:** `features(id int PK, name_it, name_en)` uses PoliMi's feature ids. `room_features(room_id, feature_id)` links them to rooms.
 
@@ -197,30 +197,30 @@ Today this is `data/classrooms.json`, edited by hand. It's imported once, then e
 
 **`room_days`** records whether a room's schedule is known on a day. This is the `null` versus `[]` distinction of today's files, made explicit.
 
-| Column | Type | Notes |
-|---|---|---|
-| `room_id`, `day` | PK | |
-| `status` | `known` or `unknown` | |
-| `source` | `page`, `rest` or `none` | |
-| `fetched_at` | `timestamptz` | |
+| Column           | Type                     | Notes |
+| ---------------- | ------------------------ | ----- |
+| `room_id`, `day` | PK                       |       |
+| `status`         | `known` or `unknown`     |       |
+| `source`         | `page`, `rest` or `none` |       |
+| `fetched_at`     | `timestamptz`            |       |
 
 A `known` day with no `occupations` rows means the room is free all day. An `unknown` day is never shown as free.
 
 **`occupations`**
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | `bigserial` PK | |
-| `room_id`, `day` | | |
-| `starts`, `ends` | `time` | `check (starts < ends)` |
-| `source` | `page` or `rest` | |
-| `category` | `COURSE`, `EXAM`, `OTHER` or null | |
-| `course_code` | `text` null | References `courses`. Six digits with the leading zero ([§4.3](#43-courses-and-professors)) |
-| `course`, `section` | `text` null | `course` is the title as the page wrote it that day |
-| `raw` | `text` null | The whole scraped text of the cell, kept for every booking, so the index can be rebuilt after a parser fix |
-| `professors` | `text[]` | Names as the page wrote them. The linked identities are in `occupation_professors` |
-| `polimi_request_id` | `bigint` null | Today's `idrichiesta` |
-| `run_id` | FK | The fetch run that wrote the row |
+| Column              | Type                              | Notes                                                                                                      |
+| ------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `id`                | `bigserial` PK                    |                                                                                                            |
+| `room_id`, `day`    |                                   |                                                                                                            |
+| `starts`, `ends`    | `time`                            | `check (starts < ends)`                                                                                    |
+| `source`            | `page` or `rest`                  |                                                                                                            |
+| `category`          | `COURSE`, `EXAM`, `OTHER` or null |                                                                                                            |
+| `course_code`       | `text` null                       | References `courses`. Six digits with the leading zero ([§4.3](#43-courses-and-professors))                |
+| `course`, `section` | `text` null                       | `course` is the title as the page wrote it that day                                                        |
+| `raw`               | `text` null                       | The whole scraped text of the cell, kept for every booking, so the index can be rebuilt after a parser fix |
+| `professors`        | `text[]`                          | Names as the page wrote them. The linked identities are in `occupation_professors`                         |
+| `polimi_request_id` | `bigint` null                     | Today's `idrichiesta`                                                                                      |
+| `run_id`            | FK                                | The fetch run that wrote the row                                                                           |
 
 Indexed on `(day, room_id)`.
 
@@ -232,23 +232,23 @@ Today a booking's course and professors are plain text, split out of the page's 
 
 **`courses`**
 
-| Column | Type | Notes |
-|---|---|---|
-| `code` | `text` PK | PoliMi's course code, six digits with the leading zero (`057919`). Today's scraper turns it into a number and drops the zero. The org backend's manifesti tables also use six digits, so the two can be joined later |
-| `title` | `text` | The title seen most often in the last 90 days |
-| `first_seen`, `last_seen` | `date` | |
+| Column                    | Type      | Notes                                                                                                                                                                                                                |
+| ------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `code`                    | `text` PK | PoliMi's course code, six digits with the leading zero (`057919`). Today's scraper turns it into a number and drops the zero. The org backend's manifesti tables also use six digits, so the two can be joined later |
+| `title`                   | `text`    | The title seen most often in the last 90 days                                                                                                                                                                        |
+| `first_seen`, `last_seen` | `date`    |                                                                                                                                                                                                                      |
 
 **`course_titles(code, title, first_seen, last_seen)`** keeps every title seen for a code. Integrated and renamed courses show different titles under one code; search matches all of them.
 
 **`professors`**
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | `serial` PK | |
-| `display_name` | `text` | As shown, e.g. "Mario Rossi". Editable |
-| `name_key` | `text` unique | The name in upper case, without accents, punctuation or repeated spaces. Bookings are matched on it |
-| `merged_into` | FK null | Set when an admin merges two identities |
-| `first_seen`, `last_seen` | `date` | |
+| Column                    | Type          | Notes                                                                                               |
+| ------------------------- | ------------- | --------------------------------------------------------------------------------------------------- |
+| `id`                      | `serial` PK   |                                                                                                     |
+| `display_name`            | `text`        | As shown, e.g. "Mario Rossi". Editable                                                              |
+| `name_key`                | `text` unique | The name in upper case, without accents, punctuation or repeated spaces. Bookings are matched on it |
+| `merged_into`             | FK null       | Set when an admin merges two identities                                                             |
+| `first_seen`, `last_seen` | `date`        |                                                                                                     |
 
 **`professor_aliases(name_key PK, professor_id)`** maps other spellings of the same person to them, e.g. "ROSSI M." for "ROSSI MARIO". An admin adds them, and a merge adds them too.
 
@@ -272,15 +272,15 @@ The fetch jobs only replace rows they wrote. Corrections live in their own table
 
 **`occupation_overrides`**
 
-| Column | Notes |
-|---|---|
-| `id` | |
-| `room_id`, `day` | |
-| `starts`, `ends` | |
-| `action` | `block` adds a booking PoliMi doesn't list. `hide` removes a scraped booking with exactly this room, day and times |
-| `label`, `note` | |
-| `created_by` | The admin's login subject |
-| `created_at`, `expires_on` | |
+| Column                     | Notes                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `id`                       |                                                                                                                    |
+| `room_id`, `day`           |                                                                                                                    |
+| `starts`, `ends`           |                                                                                                                    |
+| `action`                   | `block` adds a booking PoliMi doesn't list. `hide` removes a scraped booking with exactly this room, day and times |
+| `label`, `note`            |                                                                                                                    |
+| `created_by`               | The admin's login subject                                                                                          |
+| `created_at`, `expires_on` |                                                                                                                    |
 
 Corrections to the directory (seats, flags, coordinates, `hidden`) are edits to the rows themselves, because no job writes those tables.
 
@@ -288,13 +288,13 @@ Corrections to the directory (seats, flags, coordinates, `hidden`) are edits to 
 
 **`opening_hours`**
 
-| Column | Notes |
-|---|---|
-| `id` | |
-| `building_id` or `campus_id` | Exactly one is set, or neither for the default |
-| `mon_fri_opens`, `mon_fri_closes`, `sat_opens`, `sat_closes`, `sun_opens`, `sun_closes` | `time` null; null means closed that day |
-| `source` | `scraped` or `manual` |
-| `updated_at` | |
+| Column                                                                                  | Notes                                          |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `id`                                                                                    |                                                |
+| `building_id` or `campus_id`                                                            | Exactly one is set, or neither for the default |
+| `mon_fri_opens`, `mon_fri_closes`, `sat_opens`, `sat_closes`, `sun_opens`, `sun_closes` | `time` null; null means closed that day        |
+| `source`                                                                                | `scraped` or `manual`                          |
+| `updated_at`                                                                            |                                                |
 
 A building's hours are resolved in this order:
 
@@ -313,16 +313,16 @@ That is today's rule (explicit building, then campus, then default), with hand-e
 
 **`graduation_sessions`**
 
-| Column | Notes |
-|---|---|
-| `id` | |
-| `day`, `campus_id` | One row per campus and day |
-| `academic_year`, `session` | |
-| `levels` | `text[]` |
+| Column                      | Notes                              |
+| --------------------------- | ---------------------------------- |
+| `id`                        |                                    |
+| `day`, `campus_id`          | One row per campus and day         |
+| `academic_year`, `session`  |                                    |
+| `levels`                    | `text[]`                           |
 | `level_text`, `campus_text` | The source text, kept for checking |
-| `document_url` | |
-| `source` | `scraped` or `manual` |
-| `hidden` | |
+| `document_url`              |                                    |
+| `source`                    | `scraped` or `manual`              |
+| `hidden`                    |                                    |
 
 ### 4.6 Photos
 
@@ -335,15 +335,15 @@ That is today's rule (explicit building, then campus, then default), with hand-e
 
 **`fetch_runs`**
 
-| Column | Notes |
-|---|---|
-| `id` | |
-| `job` | `occupancy`, `opening_hours`, `graduation`, `photos` or `retention` |
-| `trigger` | `schedule` or `manual`, plus `triggered_by` |
-| `started_at`, `finished_at` | |
-| `status` | `running`, `ok`, `warning`, `failed` or `crashed` |
-| `summary` | `jsonb`. Same content as today's `logs/run.json`: per-day and per-page counts, REST calls, missing rows, failures, slot drops |
-| `message` | The alert text, if any |
+| Column                      | Notes                                                                                                                         |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `id`                        |                                                                                                                               |
+| `job`                       | `occupancy`, `opening_hours`, `graduation`, `photos` or `retention`                                                           |
+| `trigger`                   | `schedule` or `manual`, plus `triggered_by`                                                                                   |
+| `started_at`, `finished_at` |                                                                                                                               |
+| `status`                    | `running`, `ok`, `warning`, `failed` or `crashed`                                                                             |
+| `summary`                   | `jsonb`. Same content as today's `logs/run.json`: per-day and per-page counts, REST calls, missing rows, failures, slot drops |
+| `message`                   | The alert text, if any                                                                                                        |
 
 **`audit_events(id, at, actor_sub, actor_name, action, target_type, target_id, before jsonb, after jsonb)`** records every admin change.
 
@@ -370,40 +370,40 @@ A daily job deletes:
 
 **Compatibility rule.** Within `/v1`, changes only add things: new endpoints, new optional parameters, new response fields. This is the org backend's rule for its own clients.
 
-| Endpoint | Replaces | Purpose |
-|---|---|---|
-| `GET /v1/directory` | `/v1/classrooms` | Campuses, then buildings, then rooms, with features and flags. Hidden rooms are left out |
-| `GET /v1/days` | `/v1/occupations` | Dates with data, up to the end of the term, with `changedAt`, `fetchedAt` and `tier` per date, and `lastFetchedAt` |
-| `GET /v1/free-rooms` | Browser-side `findAvailability` | **The new query** ([§5.1](#51-get-v1free-rooms)) |
-| `GET /v1/rooms/{id}/schedule?date=` | Searching a day file | One room's bookings and its building's hours that day, with `schedule: known/unknown` |
-| `GET /v1/rooms/status?ids=&date=&from=&to=` | Favourites logic | Free/partial/occupied/closed/unknown/eventsOnly for up to 100 rooms |
-| `GET /v1/days/{date}/occupations?campus=` | `/v1/occupations/{date}` | Bulk export of one day for other developers, flat and with explicit `schedule` |
-| `GET /v1/opening-hours?date=` | `/v1/opening-hours` | Each building's resolved hours, and the closures |
-| `GET /v1/courses?q=` | Search over the loaded day files | Courses matching a title or code, with their professors this term |
-| `GET /v1/courses/{code}?start=&end=` | New | A course's titles and professors, and its lessons and exams between two dates: day, time, room, section |
-| `GET /v1/professors?q=` | Professor search over the loaded day files | Professors matching a name |
-| `GET /v1/professors/{id}?start=&end=` | New | A professor's courses, and their lessons and exams between two dates |
-| `GET /v1/terms` | New | Lesson periods and exam sessions |
-| `GET /v1/graduation-sessions` | Same | Upcoming graduation days by campus |
-| `GET /v1/photos/{roomId}` and `/thumb` | Same | JPEG |
-| `GET /v1/status` | New | Last successful run of each job, and whether the data is fresh. Used by Gatus and by the frontend's "stale data" notice |
-| `GET /docs`, `GET /openapi.json` | New | API reference |
+| Endpoint                                    | Replaces                                   | Purpose                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/directory`                         | `/v1/classrooms`                           | Campuses, then buildings, then rooms, with features and flags. Hidden rooms are left out                                |
+| `GET /v1/days`                              | `/v1/occupations`                          | Dates with data, up to the end of the term, with `changedAt`, `fetchedAt` and `tier` per date, and `lastFetchedAt`      |
+| `GET /v1/free-rooms`                        | Browser-side `findAvailability`            | **The new query** ([§5.1](#51-get-v1free-rooms))                                                                        |
+| `GET /v1/rooms/{id}/schedule?date=`         | Searching a day file                       | One room's bookings and its building's hours that day, with `schedule: known/unknown`                                   |
+| `GET /v1/rooms/status?ids=&date=&from=&to=` | Favourites logic                           | Free/partial/occupied/closed/unknown/eventsOnly for up to 100 rooms                                                     |
+| `GET /v1/days/{date}/occupations?campus=`   | `/v1/occupations/{date}`                   | Bulk export of one day for other developers, flat and with explicit `schedule`                                          |
+| `GET /v1/opening-hours?date=`               | `/v1/opening-hours`                        | Each building's resolved hours, and the closures                                                                        |
+| `GET /v1/courses?q=`                        | Search over the loaded day files           | Courses matching a title or code, with their professors this term                                                       |
+| `GET /v1/courses/{code}?start=&end=`        | New                                        | A course's titles and professors, and its lessons and exams between two dates: day, time, room, section                 |
+| `GET /v1/professors?q=`                     | Professor search over the loaded day files | Professors matching a name                                                                                              |
+| `GET /v1/professors/{id}?start=&end=`       | New                                        | A professor's courses, and their lessons and exams between two dates                                                    |
+| `GET /v1/terms`                             | New                                        | Lesson periods and exam sessions                                                                                        |
+| `GET /v1/graduation-sessions`               | Same                                       | Upcoming graduation days by campus                                                                                      |
+| `GET /v1/photos/{roomId}` and `/thumb`      | Same                                       | JPEG                                                                                                                    |
+| `GET /v1/status`                            | New                                        | Last successful run of each job, and whether the data is fresh. Used by Gatus and by the frontend's "stale data" notice |
+| `GET /docs`, `GET /openapi.json`            | New                                        | API reference                                                                                                           |
 
 ### 5.1 `GET /v1/free-rooms`
 
 **Parameters**
 
-| Parameter | Required | Meaning |
-|---|---|---|
-| `date` | Yes | A date with data, from `/v1/days` |
-| `from`, `to` | Yes | `HH:MM`, with `from` before `to` |
-| `campus` | Yes | Repeatable, at most 14. Results come in the directory's campus order |
-| `building` | No | Building id |
-| `partial` | No | Also list rooms free for only part of the window. Default `false` |
-| `minSeats` | No | |
-| `features` | No | Comma-separated feature ids, all required. The frontend's "sockets" filter is `142` and "network" is `143` |
-| `accessible` | No | At least one accessible seat |
-| `explain` | No | Adds `relaxations`: how many more rooms each active filter hides. Replaces `filterImpact` |
+| Parameter    | Required | Meaning                                                                                                    |
+| ------------ | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `date`       | Yes      | A date with data, from `/v1/days`                                                                          |
+| `from`, `to` | Yes      | `HH:MM`, with `from` before `to`                                                                           |
+| `campus`     | Yes      | Repeatable, at most 14. Results come in the directory's campus order                                       |
+| `building`   | No       | Building id                                                                                                |
+| `partial`    | No       | Also list rooms free for only part of the window. Default `false`                                          |
+| `minSeats`   | No       |                                                                                                            |
+| `features`   | No       | Comma-separated feature ids, all required. The frontend's "sockets" filter is `142` and "network" is `143` |
+| `accessible` | No       | At least one accessible seat                                                                               |
+| `explain`    | No       | Adds `relaxations`: how many more rooms each active filter hides. Replaces `filterImpact`                  |
 
 **Response**
 
@@ -467,11 +467,11 @@ A daily job deletes:
 
 **Cache-Control headers**
 
-| What | Header | ETag |
-|---|---|---|
-| Directory | `public, max-age=3600` | Yes |
-| Days, schedules, free rooms, status | `public, max-age=60, s-maxage=120` | Built from the data revision, so a repeat request gets `304 Not Modified` |
-| Photos | `public, max-age=2592000, immutable` | Changes when the photo does |
+| What                                | Header                               | ETag                                                                      |
+| ----------------------------------- | ------------------------------------ | ------------------------------------------------------------------------- |
+| Directory                           | `public, max-age=3600`               | Yes                                                                       |
+| Days, schedules, free rooms, status | `public, max-age=60, s-maxage=120`   | Built from the data revision, so a repeat request gets `304 Not Modified` |
+| Photos                              | `public, max-age=2592000, immutable` | Changes when the photo does                                               |
 
 `s-maxage` lets Cloudflare's edge cache answer repeat queries. Times move in 15-minute steps, so popular queries repeat often.
 
@@ -544,14 +544,14 @@ Jobs run in the API process with `croner`, timezone `Europe/Rome`.
 
 **Every run** writes a `fetch_runs` row before it starts and updates it in a `finally` block, so a crash still leaves a log. That's today's `run.json` behaviour.
 
-| Job | Schedule (Europe/Rome) | Today |
-|---|---|---|
-| occupancy | 05:00, then hourly 07:00–21:00 | 03:00 UTC, then hourly 05–19 UTC, through the cron Worker and `workflow_dispatch` |
-| opening-hours | Sunday 08:00 | Sunday 06:00 UTC |
-| photos | 1st of the month, 07:00 | 1st, 05:00 UTC |
-| graduation | 1st of the month, 08:30 | 1st, 06:30 UTC |
-| semester prefetch | Nightly 22:00–05:00, within a request budget | (none) |
-| retention | Daily 04:30 | (none) |
+| Job               | Schedule (Europe/Rome)                       | Today                                                                             |
+| ----------------- | -------------------------------------------- | --------------------------------------------------------------------------------- |
+| occupancy         | 05:00, then hourly 07:00–21:00               | 03:00 UTC, then hourly 05–19 UTC, through the cron Worker and `workflow_dispatch` |
+| opening-hours     | Sunday 08:00                                 | Sunday 06:00 UTC                                                                  |
+| photos            | 1st of the month, 07:00                      | 1st, 05:00 UTC                                                                    |
+| graduation        | 1st of the month, 08:30                      | 1st, 06:30 UTC                                                                    |
+| semester prefetch | Nightly 22:00–05:00, within a request budget | (none)                                                                            |
+| retention         | Daily 04:30                                  | (none)                                                                            |
 
 The new times are the old ones moved to Rome time, so they no longer shift by an hour with daylight saving.
 
@@ -573,6 +573,7 @@ This is a port of `scripts/fetch.py` and `fetch_occupation_names.py`.
    - with no row on a page that loaded, unless the room is `no_schedule`.
 
    The REST times are merged with the room's existing rows for that day, using today's `merge_rest` rule.
+
 4. **Write one transaction per day:**
    - Replace that day's `occupations` for each room a source answered for, and set `room_days` to `known`.
    - A room whose REST call failed **keeps its previous rows**. Its `room_days` becomes `unknown` only if it had none.
@@ -585,6 +586,7 @@ This is a port of `scripts/fetch.py` and `fetch_occupation_names.py`.
    - a page's booking count dropping below half of the previous run's for the same day, when that was at least 20.
 
    Each sets the run to `warning` and sends a Telegram alert.
+
 6. **Delete past days** from the window. `fetch_days` keeps the history for retention.
 
 **User-Agent.** Requests keep today's browser-like User-Agent: `fetch.py` notes that PoliMi's firewall blocks script-like clients. **Phase 0 checks that requests from the cluster's Azure IP get through** ([§12](#12-risks)).
@@ -597,12 +599,12 @@ The hourly job (§7.1) keeps covering the next 7 days with data, unchanged. A se
 
 **Refresh tiers.** Bookings change most close to the day: exams are scheduled weeks ahead, events days ahead. So days are refreshed less often the further away they are.
 
-| Tier | Days | Refreshed | By |
-|---|---|---|---|
-| hot | The next 7 days with data | 05:00, then hourly 07:00–21:00 | Occupancy job (§7.1) |
-| near | Days 8 to 28 | Daily | Prefetch |
-| far | Day 29 to the end of the horizon | Weekly | Prefetch |
-| first fill | Any day never fetched | As soon as the budget allows | Prefetch |
+| Tier       | Days                             | Refreshed                      | By                   |
+| ---------- | -------------------------------- | ------------------------------ | -------------------- |
+| hot        | The next 7 days with data        | 05:00, then hourly 07:00–21:00 | Occupancy job (§7.1) |
+| near       | Days 8 to 28                     | Daily                          | Prefetch             |
+| far        | Day 29 to the end of the horizon | Weekly                         | Prefetch             |
+| first fill | Any day never fetched            | As soon as the budget allows   | Prefetch             |
 
 **Budget.** The job runs at night, 22:00 to 05:00 Rome time, away from the hourly runs. Each night it:
 
@@ -725,18 +727,18 @@ This differs from polinet.cc, which keeps permissions for 7 days.
 
 ### 8.3 Pages
 
-| Page | Permission | Content |
-|---|---|---|
-| Runs | read | `fetch_runs` by job and status; one run's summary in full (pages, counts, REST calls, missing rows, errors); **Run now** needs write |
-| Status | read | Last success per job, data freshness, rooms with an unknown schedule today |
-| Directory | read / write | Campuses, buildings, rooms: fields, flags, features, coordinates on a small map, `hidden`, `hours_key`. Add a room by its PoliMi id |
-| Schedule | read / write | One room and one day: bookings with their source (page, REST, override); add a `block` or `hide` |
-| Opening hours and closures | read / write | Resolved hours per building, labels that matched no building, hand-entered rows |
-| Graduation days | read / write | Scraped rows, hide one, add by hand |
-| Terms and prefetch | read / write | Term dates; prefetch progress per term (days fetched, due, failed); nightly budget; switch the prefetch on or off; start a first fill |
-| Courses and professors | read / write | Search; a course's titles and professors; likely duplicate professors to merge or keep apart; split a wrong merge; edit display names and aliases |
-| Audit log | read | Every admin change, with the values before and after |
-| Export | read | The directory as JSON in today's `classrooms.json` shape, for backups and for the development seed |
+| Page                       | Permission   | Content                                                                                                                                           |
+| -------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runs                       | read         | `fetch_runs` by job and status; one run's summary in full (pages, counts, REST calls, missing rows, errors); **Run now** needs write              |
+| Status                     | read         | Last success per job, data freshness, rooms with an unknown schedule today                                                                        |
+| Directory                  | read / write | Campuses, buildings, rooms: fields, flags, features, coordinates on a small map, `hidden`, `hours_key`. Add a room by its PoliMi id               |
+| Schedule                   | read / write | One room and one day: bookings with their source (page, REST, override); add a `block` or `hide`                                                  |
+| Opening hours and closures | read / write | Resolved hours per building, labels that matched no building, hand-entered rows                                                                   |
+| Graduation days            | read / write | Scraped rows, hide one, add by hand                                                                                                               |
+| Terms and prefetch         | read / write | Term dates; prefetch progress per term (days fetched, due, failed); nightly budget; switch the prefetch on or off; start a first fill             |
+| Courses and professors     | read / write | Search; a course's titles and professors; likely duplicate professors to merge or keep apart; split a wrong merge; edit display names and aliases |
+| Audit log                  | read         | Every admin change, with the values before and after                                                                                              |
+| Export                     | read         | The directory as JSON in today's `classrooms.json` shape, for backups and for the development seed                                                |
 
 **Audit.** Every write records an `audit_events` row in the same transaction as the change.
 
@@ -744,16 +746,16 @@ This differs from polinet.cc, which keeps permissions for 7 days.
 
 The frontend keeps its UI and moves its data layer to the new API:
 
-| Area | Today | After |
-|---|---|---|
-| Directory | `/v1/classrooms` | `/v1/directory`. Building keys become building ids |
-| Results, map, closed state, filter hints | 7 day files + `findAvailability` / `closedBuildings` / `campusClosed` / `filterImpact` | One `/v1/free-rooms` call per change of date, time, campuses or filters, cached by TanStack Query |
-| Room page timeline | Searches the day files | `/v1/rooms/{id}/schedule` |
-| Favourites | `roomWindowStatus` over day files | `/v1/rooms/status` |
-| "Now" status | `roomNowStatus` | Stays in the browser, since it depends on the browser's clock. It reads the schedule endpoint's data |
-| Opening hours, graduation days, photos | Three endpoints | Same, on the new host |
-| Stale-data notice | `/v1/occupations` `generated_at` | `/v1/status` |
-| Course and professor search | Matches booking text over the 7 loaded days (`classroom-search-data.ts`, `search-results.tsx`) | `/v1/courses` and `/v1/professors`, covering the whole term. A professor link searches by identity rather than by name |
+| Area                                     | Today                                                                                          | After                                                                                                                  |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Directory                                | `/v1/classrooms`                                                                               | `/v1/directory`. Building keys become building ids                                                                     |
+| Results, map, closed state, filter hints | 7 day files + `findAvailability` / `closedBuildings` / `campusClosed` / `filterImpact`         | One `/v1/free-rooms` call per change of date, time, campuses or filters, cached by TanStack Query                      |
+| Room page timeline                       | Searches the day files                                                                         | `/v1/rooms/{id}/schedule`                                                                                              |
+| Favourites                               | `roomWindowStatus` over day files                                                              | `/v1/rooms/status`                                                                                                     |
+| "Now" status                             | `roomNowStatus`                                                                                | Stays in the browser, since it depends on the browser's clock. It reads the schedule endpoint's data                   |
+| Opening hours, graduation days, photos   | Three endpoints                                                                                | Same, on the new host                                                                                                  |
+| Stale-data notice                        | `/v1/occupations` `generated_at`                                                               | `/v1/status`                                                                                                           |
+| Course and professor search              | Matches booking text over the 7 loaded days (`classroom-search-data.ts`, `search-results.tsx`) | `/v1/courses` and `/v1/professors`, covering the whole term. A professor link searches by identity rather than by name |
 
 Letting students pick days beyond the next week, now that the data exists, is a product decision for later. The API is ready for it.
 
@@ -771,16 +773,16 @@ If that still feels slow, `/v1/days/{date}/occupations` lets the browser compute
 
 ## 10. What we need from IT
 
-| # | Item | Details |
-|---|---|---|
-| 1 | Database | Database `aule` and user `aule` on `postgres-service.postgres`. Extensions: none |
-| 2 | Key Vault secrets in `kv-pn-apps` | `postgres-aule-password`, `aule-oidc-private-jwk`, `aule-session-secret` (encrypts refresh tokens), `aule-telegram-bot-token`, `aule-telegram-chat-id` |
-| 3 | Login app | Registered as in [§8.1](#81-login-login-server-level-1); its client id sent to us |
-| 4 | Permissions | `aule:read` and `aule:write`, attached to a role for Aule's admins |
-| 5 | DNS | `aule-api.polinetwork.org` routed through the `k3s01` tunnel to Traefik |
-| 6 | Secret store | Namespace `aule` added to `kv-pn-apps`'s allowed namespaces (`infrastructure/secret-stores/cluster-secret-stores.yaml`) |
-| 7 | Review of our `polinetwork-cd` PR | Described below |
-| 8 | GHCR | `ghcr.io/polinetworkorg/aule-api` published by this repository's workflow, which needs `packages: write` |
+| #   | Item                              | Details                                                                                                                                                |
+| --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Database                          | Database `aule` and user `aule` on `postgres-service.postgres`. Extensions: none                                                                       |
+| 2   | Key Vault secrets in `kv-pn-apps` | `postgres-aule-password`, `aule-oidc-private-jwk`, `aule-session-secret` (encrypts refresh tokens), `aule-telegram-bot-token`, `aule-telegram-chat-id` |
+| 3   | Login app                         | Registered as in [§8.1](#81-login-login-server-level-1); its client id sent to us                                                                      |
+| 4   | Permissions                       | `aule:read` and `aule:write`, attached to a role for Aule's admins                                                                                     |
+| 5   | DNS                               | `aule-api.polinetwork.org` routed through the `k3s01` tunnel to Traefik                                                                                |
+| 6   | Secret store                      | Namespace `aule` added to `kv-pn-apps`'s allowed namespaces (`infrastructure/secret-stores/cluster-secret-stores.yaml`)                                |
+| 7   | Review of our `polinetwork-cd` PR | Described below                                                                                                                                        |
+| 8   | GHCR                              | `ghcr.io/polinetworkorg/aule-api` published by this repository's workflow, which needs `packages: write`                                               |
 
 **The `polinetwork-cd` PR** (we write it; you review it):
 
@@ -805,16 +807,16 @@ If that still feels slow, `/v1/days/{date}/occupations` lets the browser compute
 
 Each phase ends with something working and reviewable. The live site keeps using `api.poliaule.com` until phase 6.
 
-| Phase | Work | Done when | Size |
-|---|---|---|---|
-| **0. Approvals and checks** | IT review of this document. Provisioning from §10. **From a pod in the cluster:** fetch one occupancy page, one REST call, the opening-hours page and one photo, with today's headers. Check how far ahead PoliMi's occupancy page lists bookings, and what the booking detail page (`idrichiesta`) shows about professors. Save fixtures: one occupancy page per page code, the opening-hours page, the graduation PDFs | Review answered; PoliMi reachable from the cluster (or a decision on what to do if not); fixtures committed | S |
-| **1. Skeleton** | `api/` package: Hono app, config validated with Zod, pino, `/livez` and `/readyz`, Drizzle schema for §4, first migration, `db:seed` from `data/classrooms.json`, Dockerfile (Node 24 Alpine, amd64 + arm64), GitHub workflow building and pushing to GHCR, `compose.yaml` with Postgres 17 for local work and tests | `docker compose up` + `pnpm --dir api dev` serves `/v1/directory` from a seeded database; image builds for both architectures | M |
-| **2. Occupancy job and index** | Parsers in `api/src/sources/` with tests on fixtures; the job ([§7.1](#71-occupancy)); the course and professor index filled during each run, with the rebuild job ([§4.3](#43-courses-and-professors)); `fetch_runs`; Telegram alerts; advisory locks; the shared PoliMi request queue. **Parity:** a script runs `scripts/fetch.py` and the new job for the same days and compares bookings per room (same times, same course fields) | Parity on 5 weekdays across all page codes, or every difference explained | L |
-| **3. Other jobs and prefetch** | Opening hours (with `hours_key` matching), photos, graduation days and terms (parity on the PDF fixtures, or the manual fallback), retention. The semester prefetch with its tiers, budget and back-off ([§7.2](#72-semester-prefetch)) | Each job's output matches today's file, apart from the deliberate building-id fix. A first fill of the current term completes within one night's budget on the fixtures' request timings | L |
-| **4. Public API** | `api/src/domain/` with the moved tests, read model with the day cache, every `/v1` endpoint (courses and professors included), ETags and cache headers, problem+json, OpenAPI and `/docs`, `/v1/status`. Tests comparing `/v1/free-rooms` with today's `findAvailability` on the same data | Same rooms, order and statuses as the current frontend for a grid of windows on the fixture data | M |
-| **5. First deploy and admin area** | The `polinetwork-cd` PR; deploy; jobs run in production, in parallel with nothing depending on them yet. Admin login, sessions, the §8.3 pages, audit. The prefetch starts in production only after a week of clean hourly runs, at a low budget first | A week of production runs with no unexplained warnings; one term prefetched; an admin can sign in, see runs, start one, edit a room and add an override; a user without `aule:read` is refused | L |
-| **6. Frontend switch** | (a) Directory, opening hours, graduation days, photos and status from the new host. (b) Results, map and filter hints from `/v1/free-rooms`. (c) Room page and favourites from the schedule and status endpoints. (d) Course and professor search from `/v1/courses` and `/v1/professors`. Then remove the frontend's copy of the rules | Each step shipped and checked in the browser (desktop and 390 px, it and en); `pnpm test`, `lint` and `build` pass | M |
-| **7. Cleanup** | Delete `workers/`, the Python scripts, `requirements.txt`, the `fetch-*.yml` workflows and `data/opening-hours.json`. Keep `data/classrooms.json` only as the development seed (refreshed from the admin export), or drop it. Update `README.md` and mark `backend-migration.md` and `docs/upstream/` as historical. Publish the API docs for students | Nothing in the repository points at `api.poliaule.com` or R2 | S |
+| Phase                              | Work                                                                                                                                                                                                                                                                                                                                                                                                                                    | Done when                                                                                                                                                                                      | Size |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| **0. Approvals and checks**        | IT review of this document. Provisioning from §10. **From a pod in the cluster:** fetch one occupancy page, one REST call, the opening-hours page and one photo, with today's headers. Check how far ahead PoliMi's occupancy page lists bookings, and what the booking detail page (`idrichiesta`) shows about professors. Save fixtures: one occupancy page per page code, the opening-hours page, the graduation PDFs                | Review answered; PoliMi reachable from the cluster (or a decision on what to do if not); fixtures committed                                                                                    | S    |
+| **1. Skeleton**                    | `api/` package: Hono app, config validated with Zod, pino, `/livez` and `/readyz`, Drizzle schema for §4, first migration, `db:seed` from `data/classrooms.json`, Dockerfile (Node 24 Alpine, amd64 + arm64), GitHub workflow building and pushing to GHCR, `compose.yaml` with Postgres 17 for local work and tests                                                                                                                    | `docker compose up` + `pnpm --dir api dev` serves `/v1/directory` from a seeded database; image builds for both architectures                                                                  | M    |
+| **2. Occupancy job and index**     | Parsers in `api/src/sources/` with tests on fixtures; the job ([§7.1](#71-occupancy)); the course and professor index filled during each run, with the rebuild job ([§4.3](#43-courses-and-professors)); `fetch_runs`; Telegram alerts; advisory locks; the shared PoliMi request queue. **Parity:** a script runs `scripts/fetch.py` and the new job for the same days and compares bookings per room (same times, same course fields) | Parity on 5 weekdays across all page codes, or every difference explained                                                                                                                      | L    |
+| **3. Other jobs and prefetch**     | Opening hours (with `hours_key` matching), photos, graduation days and terms (parity on the PDF fixtures, or the manual fallback), retention. The semester prefetch with its tiers, budget and back-off ([§7.2](#72-semester-prefetch))                                                                                                                                                                                                 | Each job's output matches today's file, apart from the deliberate building-id fix. A first fill of the current term completes within one night's budget on the fixtures' request timings       | L    |
+| **4. Public API**                  | `api/src/domain/` with the moved tests, read model with the day cache, every `/v1` endpoint (courses and professors included), ETags and cache headers, problem+json, OpenAPI and `/docs`, `/v1/status`. Tests comparing `/v1/free-rooms` with today's `findAvailability` on the same data                                                                                                                                              | Same rooms, order and statuses as the current frontend for a grid of windows on the fixture data                                                                                               | M    |
+| **5. First deploy and admin area** | The `polinetwork-cd` PR; deploy; jobs run in production, in parallel with nothing depending on them yet. Admin login, sessions, the §8.3 pages, audit. The prefetch starts in production only after a week of clean hourly runs, at a low budget first                                                                                                                                                                                  | A week of production runs with no unexplained warnings; one term prefetched; an admin can sign in, see runs, start one, edit a room and add an override; a user without `aule:read` is refused | L    |
+| **6. Frontend switch**             | (a) Directory, opening hours, graduation days, photos and status from the new host. (b) Results, map and filter hints from `/v1/free-rooms`. (c) Room page and favourites from the schedule and status endpoints. (d) Course and professor search from `/v1/courses` and `/v1/professors`. Then remove the frontend's copy of the rules                                                                                                 | Each step shipped and checked in the browser (desktop and 390 px, it and en); `pnpm test`, `lint` and `build` pass                                                                             | M    |
+| **7. Cleanup**                     | Delete `workers/`, the Python scripts, `requirements.txt`, the `fetch-*.yml` workflows and `data/opening-hours.json`. Keep `data/classrooms.json` only as the development seed (refreshed from the admin export), or drop it. Update `README.md` and mark `backend-migration.md` and `docs/upstream/` as historical. Publish the API docs for students                                                                                  | Nothing in the repository points at `api.poliaule.com` or R2                                                                                                                                   | S    |
 
 **What can run in parallel:**
 
@@ -831,18 +833,18 @@ Each phase ends with something working and reviewable. The live site keeps using
 
 ## 12. Risks
 
-| Risk | Impact | Mitigation |
-|---|---|---|
-| PoliMi's firewall (AWS WAF) treats the cluster's Azure IP differently from GitHub's runners | No occupancy data | Checked in phase 0, before writing code. Fallbacks, in order: different headers or a lower rate; routing PoliMi requests through a different egress; Playwright as in the backend's `scripts/polimi-courses` (heavy on a 2-vCPU node, a last resort) |
-| The graduation PDF can't be parsed reliably without pdfplumber | No graduation notices | Enter them by hand in the admin area ([§7.5](#75-graduation-sessions)) |
-| One node: a cluster outage takes the API down | The site shows no data | The same applies to every PoliNetwork service. Cloudflare can serve cached responses during short outages (`stale-if-error`); the frontend already keeps the last data it loaded |
-| Shared Postgres: a slow query from Aule affects other apps | Org-wide slowness | Small dataset, read model in memory, a statement timeout on the `aule` role (e.g. 5 s), jobs write in small transactions |
-| PoliMi notices or limits the nightly prefetch | Prefetch blocked; at worst the hourly job blocked too | 5 seconds between requests, a nightly budget, automatic stop on 429, 403 or a challenge, one request at a time across jobs; the prefetch can be switched off on its own, leaving the hourly window as today |
-| Far-off days change after we fetched them | Stale bookings weeks ahead | Refresh tiers; `fetchedAt` returned with every day; the hourly window stays as fresh as today |
-| Professors with the same name, or one name written two ways | Wrong or split timetables | No automatic merges; the admin area lists likely duplicates; merges are reversible |
-| A query per slider move feels slower than today | Worse UX | Debounce, prefetch, keep the previous result, edge caching; local computation from the bulk endpoint as a fallback ([§9](#9-frontend-changes)) |
-| Parser port changes results in small ways | Rooms wrongly free or busy | Parity checks in phases 2–4 against the Python scripts and today's frontend logic |
-| Hand edits drift from PoliMi over time (a room renamed or removed at PoliMi) | Stale directory | The occupancy run reports page rows for room ids not in the directory, and directory rooms missing from every page. The admin Status page lists both |
+| Risk                                                                                        | Impact                                                | Mitigation                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PoliMi's firewall (AWS WAF) treats the cluster's Azure IP differently from GitHub's runners | No occupancy data                                     | Checked in phase 0, before writing code. Fallbacks, in order: different headers or a lower rate; routing PoliMi requests through a different egress; Playwright as in the backend's `scripts/polimi-courses` (heavy on a 2-vCPU node, a last resort) |
+| The graduation PDF can't be parsed reliably without pdfplumber                              | No graduation notices                                 | Enter them by hand in the admin area ([§7.5](#75-graduation-sessions))                                                                                                                                                                               |
+| One node: a cluster outage takes the API down                                               | The site shows no data                                | The same applies to every PoliNetwork service. Cloudflare can serve cached responses during short outages (`stale-if-error`); the frontend already keeps the last data it loaded                                                                     |
+| Shared Postgres: a slow query from Aule affects other apps                                  | Org-wide slowness                                     | Small dataset, read model in memory, a statement timeout on the `aule` role (e.g. 5 s), jobs write in small transactions                                                                                                                             |
+| PoliMi notices or limits the nightly prefetch                                               | Prefetch blocked; at worst the hourly job blocked too | 5 seconds between requests, a nightly budget, automatic stop on 429, 403 or a challenge, one request at a time across jobs; the prefetch can be switched off on its own, leaving the hourly window as today                                          |
+| Far-off days change after we fetched them                                                   | Stale bookings weeks ahead                            | Refresh tiers; `fetchedAt` returned with every day; the hourly window stays as fresh as today                                                                                                                                                        |
+| Professors with the same name, or one name written two ways                                 | Wrong or split timetables                             | No automatic merges; the admin area lists likely duplicates; merges are reversible                                                                                                                                                                   |
+| A query per slider move feels slower than today                                             | Worse UX                                              | Debounce, prefetch, keep the previous result, edge caching; local computation from the bulk endpoint as a fallback ([§9](#9-frontend-changes))                                                                                                       |
+| Parser port changes results in small ways                                                   | Rooms wrongly free or busy                            | Parity checks in phases 2–4 against the Python scripts and today's frontend logic                                                                                                                                                                    |
+| Hand edits drift from PoliMi over time (a room renamed or removed at PoliMi)                | Stale directory                                       | The occupancy run reports page rows for room ids not in the directory, and directory rooms missing from every page. The admin Status page lists both                                                                                                 |
 
 ## 13. Questions for the reviewers
 
