@@ -1,6 +1,7 @@
 {
   "app.name": "Aule",
   "app.fullName": "PoliNetwork Aule",
+  "home.title": "Available classrooms at Politecnico di Milano",
   "header.home": "PoliNetwork Aule, home",
   "header.info": "About",
   "header.theme": "Theme",

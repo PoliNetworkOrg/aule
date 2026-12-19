@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>PoliNetwork Aule</title>
+    <title>Aule libere al Politecnico di Milano | PoliNetwork Aule</title>
     <meta
       name="description"
       content="Trova un'aula libera al Politecnico di Milano: cerca per aula, corso o docente e filtra per giorno, orario e dotazioni."
@@ -102,6 +102,12 @@
         font-weight: 700;
       }
 
+      .splash-description {
+        margin: 0;
+        max-width: 32rem;
+        color: var(--splash-muted);
+      }
+
       .splash-error-title {
         margin: 0;
         font-size: 18px;
@@ -176,7 +182,6 @@
     <div
       id="splash-overlay"
       class="splash-overlay transition-opacity duration-250 ease-[ease-out]"
-      aria-hidden="true"
     >
       <img
         src="/brand/logo-80.png"
@@ -192,11 +197,17 @@
         alt=""
         draggable="false"
       />
-      <span class="splash-name">PoliNetwork Aule</span>
+      <h1 class="splash-name">Aule libere al Politecnico di Milano</h1>
+      <p class="splash-description">
+        Cerca un’aula per campus, giorno e orario. Consulta la disponibilità e filtra per le dotazioni che ti servono.
+      </p>
     </div>
     <noscript>
       <div class="noscript-overlay">
-        <p>PoliNetwork Aule richiede JavaScript. / PoliNetwork Aule requires JavaScript.</p>
+        <h1 class="splash-name">Aule libere al Politecnico di Milano</h1>
+        <p class="splash-description">
+          Cerca un’aula per campus, giorno e orario. Attiva JavaScript per consultare la disponibilità.
+        </p>
       </div>
     </noscript>
     <div
