@@ -1,5 +1,8 @@
 # Backend migration guide
 
+> [!NOTE]
+> Superseded by [backend-design.md](./backend-design.md): Aule's backend will be a new service on PoliNetwork's infrastructure instead of this Cloudflare setup. Kept for reference until that design is approved.
+
 How to give this site its own backend, using the code ported from [PoliAule](https://github.com/SummaCristian/PoliAule), and stop depending on PoliAule's API.
 
 **Where things stand.** Only the frontend is live. It reads everything from `api.poliaule.com`, which PoliAule runs. This repository also contains a copy of PoliAule's backend (`workers/`, `scripts/` and the `fetch-*.yml` workflows), but it has never been deployed and still has PoliAule's hostnames and IDs in it. Its scheduled workflows run and fail, because the repository has no Cloudflare credentials.
