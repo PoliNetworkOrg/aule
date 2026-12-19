@@ -125,6 +125,7 @@ export function HomePage({ hidden }: { hidden: boolean }) {
   return (
     <main className="mx-auto flex min-h-0 w-full max-w-content flex-1 flex-col" hidden={hidden}>
       <div className="px-gutter pt-3.5 lg:pt-5">
+        <h1 className="mb-2 text-16 font-semibold">{t("home.title")}</h1>
         <SearchBar />
       </div>
       {searching ? (
