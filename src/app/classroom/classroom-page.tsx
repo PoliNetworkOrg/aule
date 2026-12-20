@@ -339,10 +339,13 @@ export function ClassroomPage({
   }, [entry?.room.id]);
 
   useEffect(() => {
-    if (entry) document.title = `${entry.room.name} · ${t("app.fullName")}`;
+    if (!entry) return;
+
+    const previousTitle = document.title;
+    document.title = `${entry.room.name} · ${t("app.fullName")}`;
 
     return () => {
-      document.title = t("app.fullName");
+      document.title = previousTitle;
     };
   }, [entry]);
 
