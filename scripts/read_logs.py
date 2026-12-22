@@ -13,7 +13,6 @@ Usage:
     python scripts/read_logs.py --from 2026-09-01 --to 2026-09-07
     python scripts/read_logs.py --problems                   # only non-ok runs
     python scripts/read_logs.py --show 2026/09/08/14         # full log of one run
-    python scripts/read_logs.py --bucket poliaule-data-beta
 """
 
 import argparse

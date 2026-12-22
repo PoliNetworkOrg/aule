@@ -158,8 +158,6 @@
   "info.updated": "Ultimo aggiornamento",
   "info.reload": "Aggiorna",
   "info.reloading": "Aggiornamento…",
-  "info.betaBackend": "Backend beta",
-  "info.betaBackendHint": "Solo per sviluppo: usa l'API beta invece di quella stabile.",
   "info.creditsTitle": "Crediti",
   "info.credits": "Un progetto di <strong>PoliNetwork</strong>, basato su <a href='https://github.com/SummaCristian/PoliAule' target='_blank'>PoliAule</a> di Cristian Summa (licenza MIT).",
   "info.reportIssue": "Segnala un problema",

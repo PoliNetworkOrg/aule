@@ -158,8 +158,6 @@
   "info.updated": "Last updated",
   "info.reload": "Refresh",
   "info.reloading": "Refreshing…",
-  "info.betaBackend": "Beta backend",
-  "info.betaBackendHint": "Development only: use the beta API instead of the stable one.",
   "info.creditsTitle": "Credits",
   "info.credits": "A <strong>PoliNetwork</strong> project, based on <a href='https://github.com/SummaCristian/PoliAule' target='_blank'>PoliAule</a> by Cristian Summa (MIT licence).",
   "info.reportIssue": "Report an issue",
